@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第4章图片（中）- OCR识别模块</title>
+<style>
+  body { margin: 40px; font-family: "Microsoft YaHei", "SimHei", sans-serif; background: #fff; color: #333; }
+  .figure { page-break-after: always; margin-bottom: 60px; }
+  .figure-title { text-align: center; font-size: 14px; font-weight: bold; margin-top: 10px; }
+
+  .flowchart { display: flex; flex-direction: column; align-items: center; }
+  .fc-node { padding: 8px 20px; border-radius: 6px; font-size: 12px; text-align: center; min-width: 200px; }
+  .fc-start { background: #2c3e50; color: #fff; border-radius: 20px; }
+  .fc-process { background: #ecf0f1; border: 1.5px solid #2c3e50; }
+  .fc-decision { background: #fff3cd; border: 1.5px solid #f0ad4e; }
+  .fc-end { background: #27ae60; color: #fff; border-radius: 20px; }
+  .fc-arrow { width: 2px; height: 16px; background: #333; position: relative; }
+  .fc-arrow::after { content: "▼"; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); font-size: 9px; color: #333; }
+
+  .class-box { border: 2px solid #2c3e50; border-radius: 4px; width: 560px; font-size: 12px; }
+  .class-box .class-name { background: #2c3e50; color: #fff; padding: 6px; text-align: center; font-weight: bold; }
+  .class-box .class-section { padding: 6px 10px; border-top: 1px solid #bdc3c7; }
+  .class-box .class-section .item { padding: 2px 0; }
+
+  .parallel-box { display: flex; gap: 16px; justify-content: center; }
+  .parallel-item { display: flex; flex-direction: column; align-items: center; }
+  .parallel-item .p-box { background: #d5f5e3; border: 1.5px solid #27ae60; padding: 8px 14px; border-radius: 6px; font-size: 11px; text-align: center; min-width: 110px; }
+  .parallel-item .p-result { background: #fef9e7; border: 1.5px solid #f39c12; padding: 6px 12px; border-radius: 4px; font-size: 10px; margin-top: 6px; text-align: center; }
+
+  .score-box { background: #eaf2f8; border: 2px solid #2980b9; border-radius: 8px; padding: 12px 20px; font-size: 12px; text-align: center; }
+  .score-formula { font-family: "Times New Roman", serif; font-size: 14px; margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<!-- ==================== 图4-7 OCR识别模块类结构图 ==================== -->
+<div class="figure">
+  <div style="display:flex;justify-content:center;">
+    <div class="class-box">
+      <div class="class-name">MainWindow（OCR识别相关成员）</div>
+      <div class="class-section">
+        <div class="item"><b>私有成员：</b></div>
+        <div class="item">- m_det : PaddleOCR::DBDetector* （文字检测器）</div>
+        <div class="item">- m_rec : PaddleOCR::CRNNRecognizer* （中文通用识别器）</div>
+        <div class="item">- m_recEnglish : PaddleOCR::CRNNRecognizer* （英文增强识别器）</div>
+        <div class="item">- m_recLatin : PaddleOCR::CRNNRecognizer* （拉丁多语识别器）</div>
+        <div class="item">- m_preprocessor : ImagePreprocessor* （图像预处理器）</div>
+        <div class="item">- m_selectedPreprocessStrategy : QString （当前选中策略）</div>
+        <div class="item">- m_processedImgPath : QString （预处理图片路径）</div>
+      </div>
+      <div class="class-section">
+        <div class="item"><b>结构体：</b></div>
+        <div class="item">struct OcrAttemptResult {</div>
+        <div class="item">&nbsp;&nbsp;QString strategyName; &nbsp;&nbsp;// 策略名称</div>
+        <div class="item">&nbsp;&nbsp;QString text; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// 识别文本</div>
+        <div class="item">&nbsp;&nbsp;double averageScore; &nbsp;&nbsp;&nbsp;// 平均置信度</div>
+        <div class="item">&nbsp;&nbsp;double qualityScore; &nbsp;&nbsp;&nbsp;// 质量评分</div>
+        <div class="item">&nbsp;&nbsp;bool valid; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// 是否有效</div>
+        <div class="item">&nbsp;&nbsp;QString processedPath; &nbsp;&nbsp;// 预处理图片路径</div>
+        <div class="item">&nbsp;&nbsp;vector&lt;string&gt; lines; &nbsp;&nbsp;&nbsp;// 逐行识别结果</div>
+        <div class="item">&nbsp;&nbsp;vector&lt;float&gt; scores; &nbsp;&nbsp;&nbsp;&nbsp;// 逐行置信度</div>
+        <div class="item">}</div>
+      </div>
+      <div class="class-section">
+        <div class="item"><b>OCR识别方法：</b></div>
+        <div class="item">+ runBestOcrAttempt(originalImage) : OcrAttemptResult</div>
+        <div class="item">+ runSingleOcrAttempt(image, strategyName) : OcrAttemptResult</div>
+        <div class="item">+ evaluateImageQuality(image) : double</div>
+        <div class="item">+ calculateStabilityScore(attempt) : double</div>
+        <div class="item">+ evaluateTextQuality(text) : double</div>
+        <div class="item">+ saveProcessedImage(image, fileName) : QString</div>
+      </div>
+    </div>
+  </div>
+  <div class="figure-title">图4-7 OCR识别模块类结构图</div>
+</div>
+
+<!-- ==================== 图4-8 多模型识别流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">输入预处理图片</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">文字检测（DBDetector）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-decision">检测到文本区域？</div>
+    <div class="fc-arrow"></div>
+    <div style="font-size:11px;color:#666;margin-bottom:4px;">并行识别（三种模型）</div>
+    <div class="parallel-box">
+      <div class="parallel-item">
+        <div class="p-box">中文通用模型<br>（m_rec）</div>
+        <div class="p-result">识别结果1<br>中文文本+置信度</div>
+      </div>
+      <div class="parallel-item">
+        <div class="p-box">英文增强模型<br>（m_recEnglish）</div>
+        <div class="p-result">识别结果2<br>英文文本+置信度</div>
+      </div>
+      <div class="parallel-item">
+        <div class="p-box">拉丁多语模型<br>（m_recLatin）</div>
+        <div class="p-result">识别结果3<br>拉丁文本+置信度</div>
+      </div>
+    </div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">双向语言验证模型选择算法</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">选择综合评分最高的模型结果</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-end">输出最优识别结果</div>
+  </div>
+  <div class="figure-title">图4-8 多模型识别流程图</div>
+</div>
+
+<!-- ==================== 图4-9 双向语言验证模型选择算法流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">获取三个模型识别结果</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">遍历每个模型的识别结果</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">语言检测：统计中文/英文/拉丁字符比例</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">判定检测语言类型<br>（中文通用 / 英文增强 / 拉丁多语）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">计算语言匹配评分</div>
+    <div style="font-size:10px;color:#888;margin:4px 0;text-align:center;">
+      中文模型匹配中文 → +80 | 其他模型匹配 → +50<br>
+      中文内容用非中文模型 → -200 | 英文内容用非英文模型 → -50
+    </div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">计算综合评分</div>
+    <div style="font-size:10px;color:#888;margin:4px 0;text-align:center;">
+      Composite = AverageScore × 200 + QualityScore + LanguageScore + ChineseModelBonus
+    </div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-decision">所有模型评分是否 &lt; 阈值？</div>
+    <div class="fc-arrow"></div>
+    <div style="display:flex;gap:30px;align-items:flex-start;">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">是（质量过低）</div>
+        <div class="fc-node fc-process" style="background:#fdecea;border-color:#e74c3c;">使用原图直接识别<br>（质量回退机制）</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">否</div>
+        <div class="fc-node fc-process">选择综合评分最高的模型</div>
+      </div>
+    </div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-end">输出最优模型识别结果</div>
+  </div>
+  <div class="figure-title">图4-9 双向语言验证模型选择算法流程图</div>
+</div>
+
+<!-- ==================== 图4-10 综合评分算法流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">获取所有策略的OCR识别结果</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">计算最大文本长度 maxTextLength（用于归一化）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">遍历每个策略的识别结果</div>
+    <div class="fc-arrow"></div>
+    <div class="score-box">
+      <div style="font-weight:bold;margin-bottom:6px;">评分计算</div>
+      <div class="score-formula">① S<sub>conf</sub> = 1/N × Σ confidence<sub>i</sub></div>
+      <div class="score-formula">② S<sub>count</sub> = N<sub>detected</sub> / N<sub>max</sub></div>
+      <div class="score-formula">③ S<sub>stable</sub> = 1 - Var(confidence)</div>
+      <div class="score-formula" style="margin-top:6px;font-weight:bold;">Score<sub>ocr</sub> = 0.5×S<sub>conf</sub> + 0.3×S<sub>count</sub> + 0.2×S<sub>stable</sub></div>
+      <div class="score-formula" style="font-weight:bold;">Score<sub>final</sub> = 0.6×Score<sub>image</sub> + 0.4×Score<sub>ocr</sub></div>
+    </div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">应用加分项</div>
+    <div style="font-size:10px;color:#888;margin:4px 0;text-align:center;">
+      中文识别加分 +5% | 策略偏好加分 +3% | 原图优先级加分 +5%~15%
+    </div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">Score = Score<sub>final</sub> + 中文加分 + 策略加分 + 原图加分</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">选择综合评分最高的策略</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-end">输出最优预处理策略及识别结果</div>
+  </div>
+  <div class="figure-title">图4-10 综合评分算法流程图</div>
+</div>
+
+</body>
+</html>

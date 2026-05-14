@@ -1,0 +1,49 @@
+-- 创建数据库
+CREATE DATABASE IF NOT EXISTS ocr_ai_db;
+USE ocr_ai_db;
+
+-- 用户表
+CREATE TABLE IF NOT EXISTS users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(64) NOT NULL,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    last_login_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- OCR识别结果表
+CREATE TABLE IF NOT EXISTS ocr_records (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    img_path VARCHAR(512) NOT NULL,
+    ocr_text TEXT NOT NULL,
+    user_id INT NOT NULL DEFAULT 1,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- AI分析记录表
+CREATE TABLE IF NOT EXISTS ai_analysis (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    ocr_id INT NOT NULL,
+    analyze_text TEXT NOT NULL,
+    user_id INT NOT NULL DEFAULT 1,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (ocr_id) REFERENCES ocr_records(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- 系统日志表
+CREATE TABLE IF NOT EXISTS system_logs (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    log_type VARCHAR(20) NOT NULL,
+    content TEXT NOT NULL,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 对话历史表
+CREATE TABLE IF NOT EXISTS conversation_history (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    conversation TEXT NOT NULL,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP
+);

@@ -1,0 +1,1236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1040</width>
+    <height>720</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>AI OCR 文本分析系统</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QMainWindow {
+    background-color: #08131e;
+}
+
+QWidget#centralWidget {
+    background-color: rgba(3, 12, 18, 0.72);
+}
+
+QWidget#rightStage {
+    background: transparent;
+}
+
+QFrame#navFrame {
+    background-color: rgba(7, 19, 29, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 30px;
+}
+
+QFrame#contentShell,
+QFrame[card='true'] {
+    background-color: rgba(10, 22, 34, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 28px;
+}
+
+QFrame[panel='true'] {
+    background-color: rgba(17, 28, 40, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 20px;
+}
+
+QLabel {
+    color: #f5f7fb;
+}
+
+QLabel[title='true'] {
+    color: #f8fbff;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+QLabel[subtitle='true'] {
+    color: rgba(231, 241, 255, 0.72);
+    font-size: 13px;
+}
+
+QLabel[empty='true'] {
+    color: rgba(240, 248, 255, 0.76);
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px dashed rgba(255, 255, 255, 0.18);
+    border-radius: 18px;
+    padding: 24px;
+}
+
+QLabel[sideBrand='true'] {
+    color: #16d5dd;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+QLabel[sideMetric='true'] {
+    color: #19d4de;
+    font-size: 34px;
+    font-weight: 700;
+}
+
+QLabel[sideMetricSub='true'] {
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: 400;
+}
+
+QLabel[heroTitle='true'] {
+    color: #f8fbff;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+QLabel[heroAccent='true'] {
+    color: #1fd3dd;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+QLabel[badge='true'] {
+    background-color: rgba(18, 27, 38, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    padding: 8px 14px;
+}
+
+QPushButton {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    background-color: rgba(34, 34, 34, 0.82);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QPushButton:hover {
+    background-color: rgba(50, 50, 50, 0.90);
+    border: 1px solid rgba(31, 211, 221, 0.35);
+}
+
+QPushButton:pressed {
+    background-color: rgba(20, 20, 20, 0.96);
+}
+
+QPushButton#btn_sendAi {
+    background-color: rgba(25, 212, 222, 0.86);
+    color: #05131d;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+QPushButton#btn_sendAi:hover {
+    background-color: rgba(65, 229, 238, 0.96);
+}
+
+QPushButton#btn_ClearAi,
+QPushButton#btn_searchLog1,
+QPushButton#btn_setBackground {
+    background-color: rgba(23, 31, 41, 0.76);
+    color: #f0f6ff;
+}
+
+QPushButton[nav='true'] {
+    min-height: 50px;
+    padding: 0 20px;
+    border-radius: 18px;
+    background-color: rgba(18, 26, 36, 0.72);
+    color: rgba(255, 255, 255, 0.90);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+}
+
+QPushButton[nav='true']:hover {
+    background-color: rgba(28, 39, 52, 0.92);
+    color: #ffffff;
+}
+
+QPushButton[nav='true'][active='true'] {
+    background-color: rgba(25, 212, 222, 0.24);
+    border: 1px solid rgba(25, 212, 222, 0.52);
+    color: #ffffff;
+}
+
+QTextEdit,
+QPlainTextEdit,
+QTextBrowser {
+    background-color: rgba(18, 27, 38, 0.72);
+    color: #f3f8ff;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 16px;
+    padding: 12px;
+    font-size: 14px;
+    selection-background-color: rgba(25, 212, 222, 0.35);
+}
+
+QTextEdit:focus,
+QPlainTextEdit:focus,
+QTextBrowser:focus {
+    border: 1px solid rgba(25, 212, 222, 0.56);
+}
+
+QCheckBox {
+    color: rgba(244, 249, 255, 0.90);
+    spacing: 8px;
+    font-size: 13px;
+}
+
+QCheckBox::indicator {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+QCheckBox::indicator:checked {
+    background-color: rgba(25, 212, 222, 0.94);
+    border: 1px solid rgba(25, 212, 222, 0.94);
+}
+
+QSplitter::handle {
+    background: transparent;
+    width: 14px;
+}
+
+QTableWidget {
+    background-color: rgba(18, 27, 38, 0.72);
+    color: #f3f8ff;
+    alternate-background-color: rgba(23, 33, 45, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 16px;
+    gridline-color: rgba(255, 255, 255, 0.08);
+    selection-background-color: rgba(25, 212, 222, 0.24);
+    selection-color: #ffffff;
+}
+
+QHeaderView::section {
+    background-color: rgba(15, 23, 33, 0.92);
+    color: rgba(228, 239, 250, 0.90);
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 10px 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+QStatusBar {
+    background-color: rgba(7, 15, 25, 0.88);
+    color: rgba(235, 243, 250, 0.82);
+}</string>
+  </property>
+  <widget class="QWidget" name="centralWidget">
+   <layout class="QHBoxLayout" name="horizontalLayout_root">
+    <property name="spacing">
+     <number>22</number>
+    </property>
+    <property name="leftMargin">
+     <number>18</number>
+    </property>
+    <property name="topMargin">
+     <number>18</number>
+    </property>
+    <property name="rightMargin">
+     <number>18</number>
+    </property>
+    <property name="bottomMargin">
+     <number>18</number>
+    </property>
+    <item>
+     <widget class="QFrame" name="navFrame">
+      <property name="minimumSize">
+       <size>
+        <width>170</width>
+        <height>0</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>190</width>
+        <height>16777215</height>
+       </size>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::NoFrame</enum>
+      </property>
+      <layout class="QVBoxLayout" name="verticalLayout_nav">
+       <property name="spacing">
+        <number>14</number>
+       </property>
+       <property name="leftMargin">
+        <number>18</number>
+       </property>
+       <property name="topMargin">
+        <number>22</number>
+       </property>
+       <property name="rightMargin">
+        <number>18</number>
+       </property>
+       <property name="bottomMargin">
+        <number>22</number>
+       </property>
+       <item>
+        <widget class="QPushButton" name="btn_setAvatar">
+         <property name="minimumSize">
+          <size>
+           <width>88</width>
+           <height>88</height>
+          </size>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>88</width>
+           <height>88</height>
+          </size>
+         </property>
+         <property name="styleSheet">
+          <string notr="true">background: rgba(255,255,255,0.95);
+border-radius: 44px;
+color: #111;
+font-size: 32px;
+border: 2px solid rgba(255,255,255,0.25);</string>
+         </property>
+         <property name="text">
+          <string>◎</string>
+         </property>
+         <property name="toolTip">
+          <string>点击设置头像</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="label_sideBrand">
+         <property name="sideBrand" stdset="0">
+          <bool>true</bool>
+         </property>
+         <property name="text">
+          <string>AI OCR</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="label_sideMetricA">
+         <property name="sideMetric" stdset="0">
+          <bool>true</bool>
+         </property>
+         <property name="text">
+          <string>16</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="label_sideMetricLine">
+         <property name="text">
+          <string>────</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignCenter</set>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="label_sideMetricB">
+         <property name="sideMetricSub" stdset="0">
+          <bool>true</bool>
+         </property>
+         <property name="text">
+          <string>57</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="verticalSpacer_navTop">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>30</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_regn">
+         <property name="text">
+          <string>文本识别</string>
+         </property>
+         <property name="nav" stdset="0">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_zhaiyao">
+         <property name="text">
+          <string>AI 摘要</string>
+         </property>
+         <property name="nav" stdset="0">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_history">
+         <property name="text">
+          <string>历史记录</string>
+         </property>
+         <property name="nav" stdset="0">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_searchLog">
+         <property name="text">
+          <string>系统日志</string>
+         </property>
+         <property name="nav" stdset="0">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="verticalSpacer_navBottom">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>80</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_setBackground">
+         <property name="text">
+          <string>更换背景</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QWidget" name="rightStage">
+      <layout class="QVBoxLayout" name="verticalLayout_stage">
+       <property name="spacing">
+        <number>18</number>
+       </property>
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_header">
+         <property name="spacing">
+          <number>12</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="label_brandAccent">
+           <property name="heroAccent" stdset="0">
+            <bool>true</bool>
+           </property>
+           <property name="text">
+            <string>AI</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="label_brandTitle">
+           <property name="heroTitle" stdset="0">
+            <bool>true</bool>
+           </property>
+           <property name="text">
+            <string>OCR Studio</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer_header">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         
+        </layout>
+       </item>
+       <item>
+        <widget class="QFrame" name="contentShell">
+         <property name="frameShape">
+          <enum>QFrame::NoFrame</enum>
+         </property>
+         <layout class="QVBoxLayout" name="verticalLayout_shell">
+          <property name="spacing">
+           <number>0</number>
+          </property>
+          <property name="leftMargin">
+           <number>18</number>
+          </property>
+          <property name="topMargin">
+           <number>18</number>
+          </property>
+          <property name="rightMargin">
+           <number>18</number>
+          </property>
+          <property name="bottomMargin">
+           <number>18</number>
+          </property>
+          <item>
+           <widget class="QStackedWidget" name="stackedWidget">
+      <widget class="QWidget" name="page_ocr">
+       <layout class="QVBoxLayout" name="verticalLayout_ocrPage">
+        <property name="spacing">
+         <number>0</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="QFrame" name="ocrPageCard">
+          <property name="card" stdset="0">
+           <bool>true</bool>
+          </property>
+          <property name="frameShape">
+           <enum>QFrame::NoFrame</enum>
+          </property>
+          <layout class="QVBoxLayout" name="verticalLayout_ocrCard">
+           <property name="spacing">
+            <number>16</number>
+           </property>
+           <property name="leftMargin">
+            <number>20</number>
+           </property>
+           <property name="topMargin">
+            <number>20</number>
+           </property>
+           <property name="rightMargin">
+            <number>20</number>
+           </property>
+           <property name="bottomMargin">
+            <number>20</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="label_ocrTitle">
+             <property name="title" stdset="0">
+              <bool>true</bool>
+             </property>
+             <property name="text">
+              <string>OCR 识别工作台</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_ocrSubtitle">
+             <property name="subtitle" stdset="0">
+              <bool>true</bool>
+             </property>
+             <property name="text">
+              <string>导入图片后，可在左侧查看预览，在右侧查看识别出的文本结果。</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QSplitter" name="splitter">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>460</height>
+              </size>
+             </property>
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <widget class="QFrame" name="imageCard">
+              <property name="panel" stdset="0">
+               <bool>true</bool>
+              </property>
+              <property name="frameShape">
+               <enum>QFrame::NoFrame</enum>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout_imageCard">
+               <property name="spacing">
+                <number>12</number>
+               </property>
+               <property name="leftMargin">
+                <number>16</number>
+               </property>
+               <property name="topMargin">
+                <number>16</number>
+               </property>
+               <property name="rightMargin">
+                <number>16</number>
+               </property>
+               <property name="bottomMargin">
+                <number>16</number>
+               </property>
+               <item>
+                <widget class="QLabel" name="label_imageTitle">
+                 <property name="title" stdset="0">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>图片预览</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="label_imageSubtitle">
+                 <property name="subtitle" stdset="0">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>支持 PNG、JPG、BMP。勾选后可直接查看检测框效果。</string>
+                 </property>
+                 <property name="wordWrap">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QWidget" name="widget">
+                 <layout class="QVBoxLayout" name="verticalLayout_imagePreview">
+                  <property name="leftMargin">
+                   <number>0</number>
+                  </property>
+                  <property name="topMargin">
+                   <number>0</number>
+                  </property>
+                  <property name="rightMargin">
+                   <number>0</number>
+                  </property>
+                  <property name="bottomMargin">
+                   <number>0</number>
+                  </property>
+                  <item>
+                   <widget class="QLabel" name="imagePreview">
+                    <property name="minimumSize">
+                     <size>
+                      <width>320</width>
+                      <height>320</height>
+                     </size>
+                    </property>
+                    <property name="empty" stdset="0">
+                     <bool>true</bool>
+                    </property>
+                    <property name="text">
+                     <string>导入图片后，这里显示原图预览或检测框效果</string>
+                    </property>
+                    <property name="alignment">
+                     <set>Qt::AlignCenter</set>
+                    </property>
+                    <property name="wordWrap">
+                     <bool>true</bool>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+             <widget class="QFrame" name="resultCard">
+              <property name="panel" stdset="0">
+               <bool>true</bool>
+              </property>
+              <property name="frameShape">
+               <enum>QFrame::NoFrame</enum>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout_resultCard">
+               <property name="spacing">
+                <number>12</number>
+               </property>
+               <property name="leftMargin">
+                <number>16</number>
+               </property>
+               <property name="topMargin">
+                <number>16</number>
+               </property>
+               <property name="rightMargin">
+                <number>16</number>
+               </property>
+               <property name="bottomMargin">
+                <number>16</number>
+               </property>
+               <item>
+                <widget class="QLabel" name="label_resultTitle">
+                 <property name="title" stdset="0">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>识别结果</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="label_resultSubtitle">
+                 <property name="subtitle" stdset="0">
+                  <bool>true</bool>
+                 </property>
+                 <property name="text">
+                  <string>识别后的文本会按照行输出，便于复制、分析和后续生成摘要。</string>
+                 </property>
+                 <property name="wordWrap">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QTextBrowser" name="textBrowser"/>
+               </item>
+              </layout>
+             </widget>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_ocrActions">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <item>
+              <spacer name="horizontalSpacer_ocrActions">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="QCheckBox" name="checkBox_imgvis">
+               <property name="text">
+                <string>显示检测框</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="pushButton_setImage">
+               <property name="text">
+                <string>导入图片</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="pushButton_correct">
+               <property name="text">
+                <string>文本纠错</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="page_ai">
+       <layout class="QVBoxLayout" name="verticalLayout_aiPage">
+        <property name="spacing">
+         <number>0</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="QFrame" name="aiPageCard">
+          <property name="card" stdset="0">
+           <bool>true</bool>
+          </property>
+          <property name="frameShape">
+           <enum>QFrame::NoFrame</enum>
+          </property>
+          <layout class="QVBoxLayout" name="verticalLayout_aiCard">
+           <property name="spacing">
+            <number>16</number>
+           </property>
+           <property name="leftMargin">
+            <number>20</number>
+           </property>
+           <property name="topMargin">
+            <number>20</number>
+           </property>
+           <property name="rightMargin">
+            <number>20</number>
+           </property>
+           <property name="bottomMargin">
+            <number>20</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="label_aiTitle">
+             <property name="title" stdset="0">
+              <bool>true</bool>
+             </property>
+             <property name="text">
+              <string>AI 对话分析台</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_aiSubtitle">
+             <property name="subtitle" stdset="0">
+              <bool>true</bool>
+             </property>
+             <property name="text">
+              <string>结合 OCR 文本继续追问、提炼摘要、提取关键词，像聊天一样完成分析。</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QFrame" name="aiOutputCard">
+             <property name="panel" stdset="0">
+              <bool>true</bool>
+             </property>
+             <property name="frameShape">
+              <enum>QFrame::NoFrame</enum>
+             </property>
+             <layout class="QVBoxLayout" name="verticalLayout_aiOutput">
+              <property name="spacing">
+               <number>10</number>
+              </property>
+              <property name="leftMargin">
+               <number>16</number>
+              </property>
+              <property name="topMargin">
+               <number>16</number>
+              </property>
+              <property name="rightMargin">
+               <number>16</number>
+              </property>
+              <property name="bottomMargin">
+               <number>16</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="label_aiOutputTitle">
+                <property name="title" stdset="0">
+                 <bool>true</bool>
+                </property>
+                <property name="text">
+                 <string>对话输出</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPlainTextEdit" name="plainTextEdit_ai"/>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QFrame" name="aiInputCard">
+             <property name="panel" stdset="0">
+              <bool>true</bool>
+             </property>
+             <property name="frameShape">
+              <enum>QFrame::NoFrame</enum>
+             </property>
+             <layout class="QVBoxLayout" name="verticalLayout_aiInput">
+              <property name="spacing">
+               <number>10</number>
+              </property>
+              <property name="leftMargin">
+               <number>16</number>
+              </property>
+              <property name="topMargin">
+               <number>16</number>
+              </property>
+              <property name="rightMargin">
+               <number>16</number>
+              </property>
+              <property name="bottomMargin">
+               <number>16</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="label_aiInputTitle">
+                <property name="title" stdset="0">
+                 <bool>true</bool>
+                </property>
+                <property name="text">
+                 <string>输入你的要求</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QTextEdit" name="textEdit_ai">
+                <property name="minimumHeight">
+                 <number>84</number>
+                </property>
+                <property name="maximumHeight">
+                 <number>120</number>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_aiActions">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <item>
+              <spacer name="horizontalSpacer_aiActions">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btn_ClearAi">
+               <property name="text">
+                <string>清空内容</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btn_sendAi">
+               <property name="text">
+                <string>发送给 AI</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="page_history">
+       <layout class="QVBoxLayout" name="verticalLayout_historyPage">
+        <property name="spacing">
+         <number>0</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="QFrame" name="historyPageCard">
+          <property name="card" stdset="0">
+           <bool>true</bool>
+          </property>
+          <property name="frameShape">
+           <enum>QFrame::NoFrame</enum>
+          </property>
+          <layout class="QVBoxLayout" name="verticalLayout_historyCard">
+           <property name="spacing">
+            <number>16</number>
+           </property>
+           <property name="leftMargin">
+            <number>20</number>
+           </property>
+           <property name="topMargin">
+            <number>20</number>
+           </property>
+           <property name="rightMargin">
+            <number>20</number>
+           </property>
+           <property name="bottomMargin">
+            <number>20</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="label_historyTitle">
+             <property name="title" stdset="0">
+              <bool>true</bool>
+             </property>
+             <property name="text">
+              <string>历史记录</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_historySubtitle">
+             <property name="subtitle" stdset="0">
+              <bool>true</bool>
+             </property>
+             <property name="text">
+              <string>查看已识别的图片记录，并在下方阅读 OCR 文本和 AI 分析详情。</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="tableWidget_history"/>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_historyDetail">
+             <property name="spacing">
+              <number>16</number>
+             </property>
+             <item>
+              <widget class="QFrame" name="historyOcrCard">
+               <property name="panel" stdset="0">
+                <bool>true</bool>
+               </property>
+               <property name="frameShape">
+                <enum>QFrame::NoFrame</enum>
+               </property>
+               <layout class="QVBoxLayout" name="verticalLayout_historyOcr">
+                <property name="spacing">
+                 <number>10</number>
+                </property>
+                <property name="leftMargin">
+                 <number>16</number>
+                </property>
+                <property name="topMargin">
+                 <number>16</number>
+                </property>
+                <property name="rightMargin">
+                 <number>16</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>16</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="label_historyOcrTitle">
+                  <property name="title" stdset="0">
+                   <bool>true</bool>
+                  </property>
+                  <property name="text">
+                   <string>OCR 文本详情</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QTextEdit" name="text_history_ocr"/>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QFrame" name="historyAiCard">
+               <property name="panel" stdset="0">
+                <bool>true</bool>
+               </property>
+               <property name="frameShape">
+                <enum>QFrame::NoFrame</enum>
+               </property>
+               <layout class="QVBoxLayout" name="verticalLayout_historyAi">
+                <property name="spacing">
+                 <number>10</number>
+                </property>
+                <property name="leftMargin">
+                 <number>16</number>
+                </property>
+                <property name="topMargin">
+                 <number>16</number>
+                </property>
+                <property name="rightMargin">
+                 <number>16</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>16</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="label_historyAiTitle">
+                  <property name="title" stdset="0">
+                   <bool>true</bool>
+                  </property>
+                  <property name="text">
+                   <string>AI 分析详情</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QTextEdit" name="text_history_ai"/>
+                </item>
+               </layout>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="page_log">
+       <layout class="QVBoxLayout" name="verticalLayout_logPage">
+        <property name="spacing">
+         <number>0</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="QFrame" name="logPageCard">
+          <property name="card" stdset="0">
+           <bool>true</bool>
+          </property>
+          <property name="frameShape">
+           <enum>QFrame::NoFrame</enum>
+          </property>
+          <layout class="QVBoxLayout" name="verticalLayout_logCard">
+           <property name="spacing">
+            <number>16</number>
+           </property>
+           <property name="leftMargin">
+            <number>20</number>
+           </property>
+           <property name="topMargin">
+            <number>20</number>
+           </property>
+           <property name="rightMargin">
+            <number>20</number>
+           </property>
+           <property name="bottomMargin">
+            <number>20</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="label_logTitle">
+             <property name="title" stdset="0">
+              <bool>true</bool>
+             </property>
+             <property name="text">
+              <string>系统日志</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_logSubtitle">
+             <property name="subtitle" stdset="0">
+              <bool>true</bool>
+             </property>
+             <property name="text">
+              <string>这里展示最近的系统运行、识别和分析记录，方便排查问题与回顾操作。</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="tableWidget_log"/>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_logActions">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <item>
+              <spacer name="horizontalSpacer_logActions">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>40</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btn_searchLog1">
+               <property name="text">
+                <string>刷新日志</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+ </item>
+ </layout>
+</widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QStatusBar" name="statusBar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

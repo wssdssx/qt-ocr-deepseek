@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>综合评分公式</title>
+<style>
+  body { margin: 60px; font-family: "Microsoft YaHei", "SimHei", "Times New Roman", serif; background: #fff; color: #333; }
+  .formula-page { max-width: 700px; margin: 0 auto; }
+  .formula-title { text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 30px; }
+  
+  .formula-section { margin-bottom: 30px; }
+  .formula-section .sec-title { font-size: 14px; font-weight: bold; margin-bottom: 12px; color: #2c3e50; border-left: 4px solid #3498db; padding-left: 10px; }
+  
+  .formula-box { background: #f8f9fa; border: 1.5px solid #dee2e6; border-radius: 8px; padding: 16px 24px; margin: 10px 0; text-align: center; }
+  .formula-main { font-family: "Times New Roman", "Cambria Math", serif; font-size: 18px; line-height: 2.2; }
+  .formula-sub { font-family: "Times New Roman", "Cambria Math", serif; font-size: 15px; line-height: 2.0; color: #555; }
+  
+  .formula-desc { font-size: 12px; color: #666; margin-top: 8px; line-height: 1.8; }
+  
+  .param-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px; }
+  .param-table th { background: #2c3e50; color: #fff; padding: 8px 12px; text-align: center; }
+  .param-table td { border: 1px solid #dee2e6; padding: 6px 12px; text-align: center; }
+  .param-table tr:nth-child(even) { background: #f8f9fa; }
+
+  .weight-bar { display: flex; height: 24px; border-radius: 4px; overflow: hidden; margin: 10px 0; }
+  .weight-bar div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: bold; }
+  .wb-1 { background: #3498db; width: 50%; }
+  .wb-2 { background: #2ecc71; width: 30%; }
+  .wb-3 { background: #f39c12; width: 20%; }
+
+  .weight-bar-2 { display: flex; height: 24px; border-radius: 4px; overflow: hidden; margin: 10px 0; }
+  .weight-bar-2 div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; font-weight: bold; }
+  .wb2-1 { background: #9b59b6; width: 60%; }
+  .wb2-2 { background: #e74c3c; width: 40%; }
+
+  .bonus-box { background: #eaf2f8; border: 1.5px solid #3498db; border-radius: 6px; padding: 12px 16px; margin: 10px 0; }
+  .bonus-item { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 12px; }
+  .bonus-tag { background: #3498db; color: #fff; padding: 2px 8px; border-radius: 3px; font-size: 11px; white-space: nowrap; }
+  .bonus-tag-green { background: #27ae60; }
+  .bonus-tag-orange { background: #f39c12; }
+</style>
+</head>
+<body>
+
+<div class="formula-page">
+
+<div class="formula-title">综合评分机制公式</div>
+
+<!-- ===== 1. 评分指标定义 ===== -->
+<div class="formula-section">
+  <div class="sec-title">一、评分指标定义</div>
+  
+  <div class="formula-box">
+    <div class="formula-main">
+      <b>指标1：OCR平均置信度</b><br>
+      S<sub>conf</sub> = <span style="font-size:22px;">1</span>/<span style="font-size:22px;">N</span> × Σ confidence<sub>i</sub> &nbsp;&nbsp; (i = 1, 2, ..., N)
+    </div>
+    <div class="formula-desc">
+      其中 N 为识别到的文本行数，confidence<sub>i</sub> 为第 i 行的识别置信度（0~1），S<sub>conf</sub> 反映识别结果的整体可信程度。
+    </div>
+  </div>
+
+  <div class="formula-box">
+    <div class="formula-main">
+      <b>指标2：文本检测数量评分</b><br>
+      S<sub>count</sub> = N<sub>detected</sub> / N<sub>max</sub>
+    </div>
+    <div class="formula-desc">
+      其中 N<sub>detected</sub> 为当前策略检测到的文本字符数，N<sub>max</sub> 为所有策略中检测到的最大文本字符数。S<sub>count</sub> 反映文本检测的完整性，归一化到 0~1 范围。
+    </div>
+  </div>
+
+  <div class="formula-box">
+    <div class="formula-main">
+      <b>指标3：图像质量评分</b><br>
+      Score<sub>image</sub> = evaluateImageQuality(image) / 100
+    </div>
+    <div class="formula-desc">
+      通过 OpenCV 图像质量评估函数计算，综合考虑亮度、对比度、清晰度等因素，原始评分范围 0~100，归一化到 0~1 范围。
+    </div>
+  </div>
+
+  <div class="formula-box">
+    <div class="formula-main">
+      <b>指标4：识别稳定性评分</b><br>
+      S<sub>stable</sub> = 1 − Var(confidence)
+    </div>
+    <div class="formula-desc">
+      其中 Var(confidence) 为各文本行置信度的方差。方差越小，说明识别结果越稳定一致，S<sub>stable</sub> 越接近 1。
+    </div>
+  </div>
+</div>
+
+<!-- ===== 2. OCR综合评分 ===== -->
+<div class="formula-section">
+  <div class="sec-title">二、OCR综合评分（加权求和）</div>
+  
+  <div class="formula-box" style="border-color:#3498db;background:#eaf2f8;">
+    <div class="formula-main" style="font-size:20px;">
+      Score<sub>ocr</sub> = 0.5 × S<sub>conf</sub> + 0.3 × S<sub>count</sub> + 0.2 × S<sub>stable</sub>
+    </div>
+  </div>
+  
+  <div class="weight-bar">
+    <div class="wb-1">S<sub>conf</sub> 权重 0.5</div>
+    <div class="wb-2">S<sub>count</sub> 权重 0.3</div>
+    <div class="wb-3">S<sub>stable</sub> 权重 0.2</div>
+  </div>
+
+  <table class="param-table">
+    <tr><th>评分维度</th><th>变量名</th><th>权重</th><th>计算方式</th><th>取值范围</th></tr>
+    <tr><td>平均置信度</td><td>S<sub>conf</sub></td><td>0.5</td><td>1/N × Σ confidence<sub>i</sub></td><td>0~1</td></tr>
+    <tr><td>文本检测数量</td><td>S<sub>count</sub></td><td>0.3</td><td>N<sub>detected</sub> / N<sub>max</sub></td><td>0~1</td></tr>
+    <tr><td>识别稳定性</td><td>S<sub>stable</sub></td><td>0.2</td><td>1 − Var(confidence)</td><td>0~1</td></tr>
+  </table>
+</div>
+
+<!-- ===== 3. 最终评分 ===== -->
+<div class="formula-section">
+  <div class="sec-title">三、最终评分（图像质量 + OCR评分）</div>
+  
+  <div class="formula-box" style="border-color:#9b59b6;background:#f5eef8;">
+    <div class="formula-main" style="font-size:20px;">
+      Score<sub>final</sub> = 0.6 × Score<sub>image</sub> + 0.4 × Score<sub>ocr</sub>
+    </div>
+  </div>
+
+  <div class="weight-bar-2">
+    <div class="wb2-1">Score<sub>image</sub> 权重 0.6</div>
+    <div class="wb2-2">Score<sub>ocr</sub> 权重 0.4</div>
+  </div>
+
+  <table class="param-table">
+    <tr><th>评分维度</th><th>变量名</th><th>权重</th><th>说明</th></tr>
+    <tr><td>图像质量评分</td><td>Score<sub>image</sub></td><td>0.6</td><td>预处理对图像质量的提升程度</td></tr>
+    <tr><td>OCR综合评分</td><td>Score<sub>ocr</sub></td><td>0.4</td><td>OCR识别结果的综合质量</td></tr>
+  </table>
+</div>
+
+<!-- ===== 4. 加分项 ===== -->
+<div class="formula-section">
+  <div class="sec-title">四、加分项</div>
+  
+  <div class="formula-box" style="border-color:#27ae60;background:#d5f5e3;">
+    <div class="formula-main" style="font-size:18px;">
+      Score = Score<sub>final</sub> + Bonus<sub>chinese</sub> + Bonus<sub>strategy</sub> + Bonus<sub>original</sub>
+    </div>
+  </div>
+
+  <div class="bonus-box">
+    <div class="bonus-item">
+      <span class="bonus-tag">中文识别加分</span>
+      <span>Bonus<sub>chinese</sub> = +5%，当识别结果包含中文字符时</span>
+    </div>
+    <div class="bonus-item">
+      <span class="bonus-tag bonus-tag-green">策略偏好加分</span>
+      <span>Bonus<sub>strategy</sub> = +3%，当中文内容使用手写增强或对比度增强策略时</span>
+    </div>
+    <div class="bonus-item">
+      <span class="bonus-tag bonus-tag-orange">原图优先级加分</span>
+      <span>Bonus<sub>original</sub> = +5%~15%，当原图质量评分 ≥ 50 时，根据质量评分动态计算</span>
+    </div>
+  </div>
+
+  <div class="formula-box">
+    <div class="formula-sub">
+      原图优先级加分计算：<br>
+      Bonus<sub>original</sub> = 0.05 + (QualityScore − 50) / 200 &nbsp;&nbsp; (当 QualityScore ≥ 50)<br>
+      最大值限制：Bonus<sub>original</sub> ≤ 0.15
+    </div>
+  </div>
+</div>
+
+<!-- ===== 5. 完整公式汇总 ===== -->
+<div class="formula-section">
+  <div class="sec-title">五、完整公式汇总</div>
+  
+  <div class="formula-box" style="border:2px solid #2c3e50;background:#ecf0f1;padding:20px;">
+    <div class="formula-main" style="font-size:16px;line-height:2.4;">
+      <b>步骤1</b>：S<sub>conf</sub> = 1/N × Σ confidence<sub>i</sub><br>
+      <b>步骤2</b>：S<sub>count</sub> = N<sub>detected</sub> / N<sub>max</sub><br>
+      <b>步骤3</b>：S<sub>stable</sub> = 1 − Var(confidence)<br>
+      <b>步骤4</b>：Score<sub>ocr</sub> = 0.5 × S<sub>conf</sub> + 0.3 × S<sub>count</sub> + 0.2 × S<sub>stable</sub><br>
+      <b>步骤5</b>：Score<sub>final</sub> = 0.6 × Score<sub>image</sub> + 0.4 × Score<sub>ocr</sub><br>
+      <b>步骤6</b>：Score = Score<sub>final</sub> + Bonus<sub>chinese</sub> + Bonus<sub>strategy</sub> + Bonus<sub>original</sub><br>
+      <b>步骤7</b>：选择 Score 最大的预处理策略作为最终结果
+    </div>
+  </div>
+</div>
+
+</div>
+
+</body>
+</html>

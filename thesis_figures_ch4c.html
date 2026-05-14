@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第4章图片（下）- 纠错/存储/界面</title>
+<style>
+  body { margin: 40px; font-family: "Microsoft YaHei", "SimHei", sans-serif; background: #fff; color: #333; }
+  .figure { page-break-after: always; margin-bottom: 60px; }
+  .figure-title { text-align: center; font-size: 14px; font-weight: bold; margin-top: 10px; }
+
+  .flowchart { display: flex; flex-direction: column; align-items: center; }
+  .fc-node { padding: 8px 20px; border-radius: 6px; font-size: 12px; text-align: center; min-width: 200px; }
+  .fc-start { background: #2c3e50; color: #fff; border-radius: 20px; }
+  .fc-process { background: #ecf0f1; border: 1.5px solid #2c3e50; }
+  .fc-decision { background: #fff3cd; border: 1.5px solid #f0ad4e; }
+  .fc-end { background: #27ae60; color: #fff; border-radius: 20px; }
+  .fc-arrow { width: 2px; height: 16px; background: #333; position: relative; }
+  .fc-arrow::after { content: "▼"; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); font-size: 9px; color: #333; }
+
+  .class-box { border: 2px solid #2c3e50; border-radius: 4px; width: 500px; font-size: 12px; }
+  .class-box .class-name { background: #2c3e50; color: #fff; padding: 6px; text-align: center; font-weight: bold; }
+  .class-box .class-section { padding: 6px 10px; border-top: 1px solid #bdc3c7; }
+  .class-box .class-section .item { padding: 2px 0; }
+
+  .api-flow { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .api-participant { display: flex; justify-content: space-between; width: 600px; margin-bottom: 8px; }
+  .api-p-box { background: #3498db; color: #fff; padding: 6px 16px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+  .api-arrow-row { display: flex; align-items: center; width: 600px; font-size: 11px; position: relative; height: 28px; }
+  .api-arrow-lr { border-bottom: 2px solid #333; position: relative; }
+  .api-arrow-lr::after { content: "▶"; position: absolute; right: -2px; top: -8px; font-size: 10px; }
+  .api-arrow-rl { border-bottom: 2px solid #333; position: relative; }
+  .api-arrow-rl::after { content: "◀"; position: absolute; left: -2px; top: -8px; font-size: 10px; }
+  .api-label { position: absolute; top: -14px; font-size: 10px; color: #333; white-space: nowrap; }
+
+  .layout-box { border: 2px solid #2c3e50; width: 700px; height: 420px; display: flex; font-size: 12px; }
+  .layout-sidebar { width: 160px; background: #2c3e50; color: #fff; display: flex; flex-direction: column; padding: 10px; gap: 6px; }
+  .layout-sidebar .nav-item { background: rgba(255,255,255,0.15); padding: 8px 10px; border-radius: 4px; text-align: center; font-size: 11px; }
+  .layout-sidebar .nav-active { background: #3498db; }
+  .layout-sidebar .user-info { margin-top: auto; text-align: center; font-size: 10px; }
+  .layout-content { flex: 1; display: flex; flex-direction: column; padding: 10px; gap: 8px; }
+  .layout-header { background: #ecf0f1; padding: 8px 14px; border-radius: 4px; font-weight: bold; font-size: 13px; }
+  .layout-main { flex: 1; display: flex; gap: 8px; }
+  .layout-left { flex: 1; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .layout-right { flex: 1; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .layout-placeholder { background: #e9ecef; border-radius: 4px; padding: 6px; text-align: center; font-size: 10px; color: #666; }
+  .layout-btn { background: #3498db; color: #fff; padding: 4px 10px; border-radius: 3px; font-size: 10px; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ==================== 图4-11 文本纠错模块类结构图 ==================== -->
+<div class="figure">
+  <div style="display:flex;justify-content:center;">
+    <div class="class-box">
+      <div class="class-name">MainWindow（文本纠错相关成员）</div>
+      <div class="class-section">
+        <div class="item"><b>私有成员：</b></div>
+        <div class="item">- m_aiBusy : bool （AI忙状态标志）</div>
+        <div class="item">- m_offlineQueue : QQueue&lt;QPair&gt; （离线队列）</div>
+        <div class="item">- manager : QNetworkAccessManager* （网络管理器）</div>
+      </div>
+      <div class="class-section">
+        <div class="item"><b>文本纠错方法：</b></div>
+        <div class="item">+ autoCorrectOcrText(imgPath, originalText) : void</div>
+        <div class="item">+ manualCorrectOcrText(originalText) : void</div>
+        <div class="item">+ generateSummary(text) : void</div>
+        <div class="item">+ formatTextByLanguage(text) : QString</div>
+        <div class="item">+ formatChineseText(text) : QString</div>
+        <div class="item">+ formatEnglishText(text) : QString</div>
+        <div class="item">+ splitConcatenatedWords(text) : QString</div>
+        <div class="item">+ setAiBusy(busy, statusText) : void</div>
+        <div class="item">+ processOfflineQueue() : void</div>
+      </div>
+    </div>
+  </div>
+  <div class="figure-title">图4-11 文本纠错模块类结构图</div>
+</div>
+
+<!-- ==================== 图4-12 DeepSeek API调用流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">触发文本纠错</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-decision">AI是否忙碌？</div>
+    <div style="display:flex;gap:30px;align-items:flex-start;margin-top:4px;">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">是</div>
+        <div class="fc-node fc-process" style="background:#fef9e7;border-color:#f39c12;">加入离线队列等待</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">否</div>
+        <div class="fc-node fc-process">设置AI忙碌状态</div>
+      </div>
+    </div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">构建纠错提示词（Prompt）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">构造HTTP POST请求<br>（API端点 + 认证头 + JSON请求体）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">发送请求至 DeepSeek API<br>（deepseek-chat, temperature=0.3）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-decision">请求是否成功？</div>
+    <div style="display:flex;gap:30px;align-items:flex-start;margin-top:4px;">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">成功</div>
+        <div class="fc-node fc-process">解析JSON响应<br>提取纠错后文本</div>
+        <div class="fc-arrow"></div>
+        <div class="fc-node fc-process">formatTextByLanguage<br>（根据语言格式化）</div>
+        <div class="fc-arrow"></div>
+        <div class="fc-node fc-process">保存纠错结果到数据库</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">失败</div>
+        <div class="fc-node fc-process" style="background:#fdecea;border-color:#e74c3c;">记录错误日志<br>保存原始文本</div>
+      </div>
+    </div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">设置AI空闲状态</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-end">纠错完成</div>
+  </div>
+  <div class="figure-title">图4-12 DeepSeek API调用流程图</div>
+</div>
+
+<!-- ==================== 图4-13 基于语言的文本格式化算法流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">输入纠错后文本</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">语言检测：统计中文/英文字符比例</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-decision">主要语言类型？</div>
+    <div style="display:flex;gap:20px;align-items:flex-start;margin-top:4px;">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">中文为主</div>
+        <div class="fc-node fc-process" style="min-width:160px;">formatChineseText()</div>
+        <div style="font-size:9px;color:#888;text-align:center;margin-top:4px;line-height:1.6;">
+          去除多余空格<br>全角→半角<br>标点规范化<br>去除重复标点<br>段落规范化
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">英文为主</div>
+        <div class="fc-node fc-process" style="min-width:160px;">formatEnglishText()</div>
+        <div style="font-size:9px;color:#888;text-align:center;margin-top:4px;line-height:1.6;">
+          分割拼接单词<br>句子首字母大写<br>缩写规范化<br>修复断词<br>引号规范化
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">混合语言</div>
+        <div class="fc-node fc-process" style="min-width:160px;">先中文后英文<br>格式化</div>
+        <div style="font-size:9px;color:#888;text-align:center;margin-top:4px;line-height:1.6;">
+          中文部分→中文规则<br>英文部分→英文规则<br>合并处理结果
+        </div>
+      </div>
+    </div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-end">输出格式化文本</div>
+  </div>
+  <div class="figure-title">图4-13 基于语言的文本格式化算法流程图</div>
+</div>
+
+<!-- ==================== 图4-14 数据存储模块类结构图 ==================== -->
+<div class="figure">
+  <div style="display:flex;justify-content:center;">
+    <div class="class-box">
+      <div class="class-name">MainWindow（数据存储相关成员）</div>
+      <div class="class-section">
+        <div class="item"><b>私有成员：</b></div>
+        <div class="item">- m_db : QSqlDatabase （数据库连接对象）</div>
+        <div class="item">- m_currentUserId : int （当前用户ID）</div>
+        <div class="item">- m_offlineQueue : QQueue&lt;QPair&gt; （离线队列）</div>
+      </div>
+      <div class="class-section">
+        <div class="item"><b>数据存储方法：</b></div>
+        <div class="item">+ saveOcrResult(imgPath, ocrText) : void</div>
+        <div class="item">+ saveAiAnalyze(ocrId, analyzeText) : void</div>
+        <div class="item">+ saveConversationHistory(conversation) : void</div>
+        <div class="item">+ writeLog(type, content) : void</div>
+        <div class="item">+ loadHistoryToUI() : void</div>
+        <div class="item">+ loadLogToUI() : void</div>
+        <div class="item">+ processOfflineQueue() : void</div>
+        <div class="item">+ updateSidebarStats() : void</div>
+      </div>
+    </div>
+  </div>
+  <div class="figure-title">图4-14 数据存储模块类结构图</div>
+</div>
+
+<!-- ==================== 图4-15 数据保存流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">OCR识别/AI纠错完成</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-decision">数据库是否连接？</div>
+    <div style="display:flex;gap:30px;align-items:flex-start;margin-top:4px;">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">已连接</div>
+        <div class="fc-node fc-process">保存OCR记录<br>（ocr_records表）</div>
+        <div class="fc-arrow"></div>
+        <div class="fc-node fc-process">保存AI分析记录<br>（ai_analyses表）</div>
+        <div class="fc-arrow"></div>
+        <div class="fc-node fc-process">写入系统日志<br>（system_logs表）</div>
+        <div class="fc-arrow"></div>
+        <div class="fc-node fc-process">更新侧边栏统计信息</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">未连接</div>
+        <div class="fc-node fc-process" style="background:#fef9e7;border-color:#f39c12;">加入离线队列<br>（m_offlineQueue）</div>
+        <div class="fc-arrow"></div>
+        <div class="fc-node fc-process">写入警告日志</div>
+      </div>
+    </div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-end">数据保存完成</div>
+  </div>
+  <div class="figure-title">图4-15 数据保存流程图</div>
+</div>
+
+<!-- ==================== 图4-16 离线队列机制流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">数据需要保存</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-decision">数据库是否可用？</div>
+    <div style="display:flex;gap:40px;align-items:flex-start;margin-top:4px;">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">可用</div>
+        <div class="fc-node fc-process">直接保存到数据库</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">不可用</div>
+        <div class="fc-node fc-process">加入离线队列<br>m_offlineQueue.enqueue()</div>
+        <div class="fc-arrow"></div>
+        <div class="fc-node fc-process">显示离线提示<br>"已加入待处理队列"</div>
+      </div>
+    </div>
+    <div style="margin:16px 0;font-size:11px;color:#666;text-align:center;">—— 数据库恢复连接后 ——</div>
+    <div class="fc-node fc-process">触发 processOfflineQueue()</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-decision">队列是否为空？</div>
+    <div style="display:flex;gap:40px;align-items:flex-start;margin-top:4px;">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">非空</div>
+        <div class="fc-node fc-process">逐条取出并保存</div>
+        <div class="fc-arrow"></div>
+        <div class="fc-node fc-process">dequeue() → saveOcrResult()</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">为空</div>
+        <div class="fc-node fc-end">离线队列处理完成</div>
+      </div>
+    </div>
+  </div>
+  <div class="figure-title">图4-16 离线队列机制流程图</div>
+</div>
+
+<!-- ==================== 图4-17 主界面布局图 ==================== -->
+<div class="figure">
+  <div style="display:flex;justify-content:center;">
+    <div class="layout-box">
+      <div class="layout-sidebar">
+        <div style="text-align:center;font-weight:bold;font-size:13px;margin-bottom:8px;">OCR系统</div>
+        <div class="nav-item nav-active">📊 仪表盘</div>
+        <div class="nav-item">🔍 OCR识别</div>
+        <div class="nav-item">🤖 AI助手</div>
+        <div class="nav-item">📋 历史记录</div>
+        <div class="nav-item">📝 系统日志</div>
+        <div class="user-info">
+          <div style="background:rgba(255,255,255,0.2);border-radius:50%;width:36px;height:36px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;">👤</div>
+          <div>当前用户</div>
+          <div style="margin-top:4px;">
+            <div style="color:#19d4de;font-size:16px;font-weight:700;">128</div>
+            <div style="font-size:9px;">识别档案</div>
+          </div>
+          <div style="margin-top:4px;">
+            <div style="color:#19d4de;font-size:16px;font-weight:700;">56</div>
+            <div style="font-size:9px;">对话档案</div>
+          </div>
+        </div>
+      </div>
+      <div class="layout-content">
+        <div class="layout-header">OCR智能识别与文本纠错系统</div>
+        <div class="layout-main">
+          <div class="layout-left">
+            <div style="font-weight:bold;font-size:11px;">图片区域</div>
+            <div class="layout-placeholder" style="flex:1;display:flex;align-items:center;justify-content:center;">
+              图片预览区<br>（QLabel显示缩略图）
+            </div>
+            <div class="layout-btn">选择图片</div>
+          </div>
+          <div class="layout-right">
+            <div style="font-weight:bold;font-size:11px;">识别结果区域</div>
+            <div class="layout-placeholder" style="flex:1;display:flex;align-items:center;justify-content:center;">
+              OCR识别文本<br>（QTextBrowser显示）
+            </div>
+            <div style="display:flex;gap:4px;">
+              <div class="layout-btn" style="flex:1;">AI纠错</div>
+              <div class="layout-btn" style="flex:1;">生成摘要</div>
+              <div class="layout-btn" style="flex:1;">手动纠错</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="figure-title">图4-17 主界面布局图</div>
+</div>
+
+<!-- ==================== 图4-18 界面交互流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">用户启动系统</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">显示仪表盘页面<br>（统计概览）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">用户点击"OCR识别"</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">选择图片（文件选择/拖拽）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">图片预览 + 格式验证</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">自动执行6种预处理策略</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">OCR多模型识别 + 最优选择</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">自动AI文本纠错</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-decision">用户是否满意？</div>
+    <div style="display:flex;gap:30px;align-items:flex-start;margin-top:4px;">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">满意</div>
+        <div class="fc-node fc-process">结果自动保存到数据库</div>
+        <div class="fc-arrow"></div>
+        <div class="fc-node fc-end">识别完成</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="font-size:10px;color:#666;">不满意</div>
+        <div class="fc-node fc-process">手动纠错 / AI对话优化</div>
+        <div class="fc-arrow"></div>
+        <div class="fc-node fc-process">生成摘要</div>
+      </div>
+    </div>
+  </div>
+  <div class="figure-title">图4-18 界面交互流程图</div>
+</div>
+
+</body>
+</html>

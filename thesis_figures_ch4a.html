@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第4章图片（上）- 预处理模块</title>
+<style>
+  body { margin: 40px; font-family: "Microsoft YaHei", "SimHei", sans-serif; background: #fff; color: #333; }
+  .figure { page-break-after: always; margin-bottom: 60px; }
+  .figure-title { text-align: center; font-size: 14px; font-weight: bold; margin-top: 10px; }
+
+  .flowchart { display: flex; flex-direction: column; align-items: center; }
+  .fc-node { padding: 8px 20px; border-radius: 6px; font-size: 12px; text-align: center; min-width: 200px; }
+  .fc-start { background: #2c3e50; color: #fff; border-radius: 20px; }
+  .fc-process { background: #ecf0f1; border: 1.5px solid #2c3e50; }
+  .fc-end { background: #27ae60; color: #fff; border-radius: 20px; }
+  .fc-arrow { width: 2px; height: 16px; background: #333; position: relative; }
+  .fc-arrow::after { content: "▼"; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); font-size: 9px; color: #333; }
+  .fc-arrow-side { display: flex; align-items: center; gap: 8px; }
+  .fc-arrow-h { width: 30px; height: 2px; background: #333; position: relative; }
+  .fc-arrow-h::after { content: "▶"; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); font-size: 9px; color: #333; }
+
+  .class-box { border: 2px solid #2c3e50; border-radius: 4px; width: 520px; font-size: 12px; }
+  .class-box .class-name { background: #2c3e50; color: #fff; padding: 6px; text-align: center; font-weight: bold; }
+  .class-box .class-section { padding: 6px 10px; border-top: 1px solid #bdc3c7; }
+  .class-box .class-section .item { padding: 2px 0; }
+
+  .pipeline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .pipe-node { background: #ecf0f1; border: 1.5px solid #2c3e50; padding: 8px 14px; border-radius: 6px; font-size: 11px; text-align: center; min-width: 90px; }
+  .pipe-arrow { font-size: 16px; color: #2c3e50; font-weight: bold; }
+  .pipe-highlight { background: #d5f5e3; border-color: #27ae60; }
+</style>
+</head>
+<body>
+
+<!-- ==================== 图4-1 ImagePreprocessor类结构图 ==================== -->
+<div class="figure">
+  <div style="display:flex;justify-content:center;">
+    <div class="class-box">
+      <div class="class-name">ImagePreprocessor</div>
+      <div class="class-section">
+        <div class="item"><b>私有成员：</b></div>
+        <div class="item">- m_outputDir : std::string</div>
+        <div class="item">- m_processedPath : std::string</div>
+      </div>
+      <div class="class-section">
+        <div class="item"><b>公共方法：</b></div>
+        <div class="item">+ ImagePreprocessor()</div>
+        <div class="item">+ setOutputDir(dir : std::string) : void</div>
+        <div class="item">+ getProcessedPath() : std::string</div>
+        <div class="item">+ enhanceForText(src : cv::Mat) : cv::Mat</div>
+        <div class="item">+ denoise(src : cv::Mat) : cv::Mat</div>
+        <div class="item">+ binarize(src : cv::Mat) : cv::Mat</div>
+        <div class="item">+ deskew(src : cv::Mat) : cv::Mat</div>
+        <div class="item">+ processForHandwriting(src, fileName, save) : cv::Mat</div>
+        <div class="item">+ processForPrinted(src, fileName, save) : cv::Mat</div>
+        <div class="item">+ processForContrast(src, fileName, save) : cv::Mat</div>
+        <div class="item">+ processForEdge(src, fileName, save) : cv::Mat</div>
+        <div class="item">+ saveProcessedImage(img, fileName) : bool</div>
+      </div>
+      <div class="class-section">
+        <div class="item"><b>私有方法：</b></div>
+        <div class="item">- createOutputDirectory() : void</div>
+        <div class="item">- calculateSkewAngle(img : cv::Mat) : double</div>
+        <div class="item">- calculateSkewAngleByHough(gray : cv::Mat) : double</div>
+        <div class="item">- rotateByAngle(src, angle) : cv::Mat</div>
+        <div class="item">- cleanBinaryNoise(binary : cv::Mat) : cv::Mat</div>
+        <div class="item">- ensureOcrFriendlyFormat(src : cv::Mat) : cv::Mat</div>
+      </div>
+    </div>
+  </div>
+  <div class="figure-title">图4-1 ImagePreprocessor类结构图</div>
+</div>
+
+<!-- ==================== 图4-2 手写增强策略处理流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">输入原始图片</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">灰度转换（BGR → Gray）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">温和Gamma校正（γ=1.05）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">轻度高斯滤波去噪（3×3, σ=0.8）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">CLAHE对比度增强（clipLimit=1.2）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">倾斜校正（Hough直线检测）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">轻度锐化（addWeighted 1.15/-0.15）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process" style="background:#fef9e7;border-color:#f39c12;">保留灰度（不二值化）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">智能放大（1.5~2.5倍）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">保存预处理图片到D:\clearpng</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-end">输出预处理结果</div>
+  </div>
+  <div class="figure-title">图4-2 手写增强策略处理流程图</div>
+</div>
+
+<!-- ==================== 图4-3 二值化增强策略处理流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">输入原始图片</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">灰度转换（BGR → Gray）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">温和Gamma校正（γ=1.05）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">轻度高斯滤波去噪（3×3, σ=0.5）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">自适应阈值二值化（blockSize=21, C=2）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">形态学开运算（1×1核，去噪点）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">倾斜校正（Hough直线检测）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">智能放大（1.5~2.5倍）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">保存预处理图片到D:\clearpng</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-end">输出预处理结果</div>
+  </div>
+  <div class="figure-title">图4-3 二值化增强策略处理流程图</div>
+</div>
+
+<!-- ==================== 图4-4 对比度增强策略处理流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">输入原始图片</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">灰度转换（BGR → Gray）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">温和Gamma校正（γ=1.05）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">CLAHE对比度增强（clipLimit=1.2）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">自动对比度归一化（NORM_MINMAX）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">反色自适应阈值二值化（BINARY_INV, blockSize=25）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">形态学开运算（1×1核）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">倾斜校正（Hough直线检测）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">智能放大（1.5~2.5倍）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">保存预处理图片到D:\clearpng</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-end">输出预处理结果</div>
+  </div>
+  <div class="figure-title">图4-4 对比度增强策略处理流程图</div>
+</div>
+
+<!-- ==================== 图4-5 边缘增强策略处理流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">输入原始图片</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">灰度转换（BGR → Gray）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">轻度高斯模糊去噪（3×3, σ=0.5）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">Sobel边缘检测（水平+垂直方向）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">边缘融合（水平0.3 + 垂直0.3 + 原图偏移0.4）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">反色自适应阈值二值化（BINARY_INV, blockSize=25）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">形态学闭运算（1×1核，填充空洞）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">倾斜校正（Hough直线检测）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">智能放大（1.5~2.5倍）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">保存预处理图片到D:\clearpng</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-end">输出预处理结果</div>
+  </div>
+  <div class="figure-title">图4-5 边缘增强策略处理流程图</div>
+</div>
+
+<!-- ==================== 图4-6 预处理图片保存机制流程图 ==================== -->
+<div class="figure">
+  <div class="flowchart">
+    <div class="fc-node fc-start">开始预处理</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">生成时间戳（yyyyMMdd_HHmmss）</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">创建输出目录 D:\clearpng</div>
+    <div class="fc-arrow"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+      <div class="fc-node fc-process" style="min-width:360px;">依次执行6种预处理策略</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:11px;">
+        <span style="background:#d5f5e3;padding:4px 10px;border-radius:4px;border:1px solid #27ae60;">① 原图 → _original.png</span>
+        <span style="background:#d5f5e3;padding:4px 10px;border-radius:4px;border:1px solid #27ae60;">② 放大 → _enlarged.png</span>
+        <span style="background:#d5f5e3;padding:4px 10px;border-radius:4px;border:1px solid #27ae60;">③ 手写 → _hw.png</span>
+        <span style="background:#d5f5e3;padding:4px 10px;border-radius:4px;border:1px solid #27ae60;">④ 二值化 → _print.png</span>
+        <span style="background:#d5f5e3;padding:4px 10px;border-radius:4px;border:1px solid #27ae60;">⑤ 对比度 → _contrast.png</span>
+        <span style="background:#d5f5e3;padding:4px 10px;border-radius:4px;border:1px solid #27ae60;">⑥ 边缘 → _edge.png</span>
+      </div>
+    </div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">每张预处理图片调用 saveProcessedImage()</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">cv::imwrite 保存为PNG格式</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-process">记录保存路径到 m_processedPath</div>
+    <div class="fc-arrow"></div>
+    <div class="fc-node fc-end">6张预处理图片全部保存完成</div>
+  </div>
+  <div class="figure-title">图4-6 预处理图片保存机制流程图</div>
+</div>
+
+</body>
+</html>
